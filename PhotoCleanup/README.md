@@ -29,9 +29,9 @@ A native SwiftUI starter app that lists photos and videos captured today, lets y
 - Shows the number of selected items
 - Requires confirmation before deleting
 - Refreshes the list after a successful deletion
-- Optional daily local notification at 10:00 PM
-- Requests notification permission only when the user turns the reminder on
-- Lets the user turn the reminder off; the reminder setting is stored on the device
+- Lets users choose a daily reminder time in the app and schedule a repeating local notification
+- Requests notification permission when the user saves/enables the reminder
+- Saves the selected time on the device and lets the user update or turn off the reminder
 
 ## Privacy and behavior
 - Media remains in the iPhone Photos library; this app does not upload it.
