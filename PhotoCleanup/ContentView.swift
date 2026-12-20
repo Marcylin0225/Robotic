@@ -91,45 +91,45 @@ struct ContentView: View {
     }
 
     private var reminderCard: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "bell.badge")
-                .font(.title2)
-                .foregroundStyle(.blue)
-                .frame(width: 42, height: 42)
-                .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("每日清理提醒")
-                    .font(.headline)
-                Text(reminders.isEnabled
-                     ? "每天晚上 10:00 提醒你整理今天的照片"
-                     : "每天晚上 10:00 提醒你整理今天的照片")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if let message = reminders.message {
-                    Text(message)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "bell.badge")
+                    .font(.title2)
+                    .foregroundStyle(.blue)
+                    .frame(width: 42, height: 42)
+                    .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("每日清理提醒").font(.headline)
+                    Text(reminders.isEnabled ? "提醒已啟用" : "設定每天提醒自己的時間")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-            }
-
-            Spacer(minLength: 4)
-
-            Button {
-                Task {
-                    if reminders.isEnabled {
+                Spacer()
+                if reminders.isEnabled {
+                    Button("關閉提醒", role: .destructive) {
                         reminders.disableDailyReminder()
-                    } else {
-                        await reminders.enableDailyReminder()
                     }
+                    .font(.caption.weight(.semibold))
                 }
-            } label: {
-                Text(reminders.isEnabled ? "關閉" : "開啟")
-                    .font(.subheadline.weight(.semibold))
             }
-            .buttonStyle(.bordered)
+            Divider()
+            HStack {
+                Label("提醒時間", systemImage: "clock").font(.subheadline)
+                Spacer()
+                DatePicker("提醒時間", selection: $reminders.reminderTime, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+            }
+            Button {
+                Task { await reminders.saveDailyReminder() }
+            } label: {
+                Label(reminders.isEnabled ? "更新提醒時間" : "儲存並開啟每日提醒", systemImage: "bell")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            if let message = reminders.message {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+            }
         }
-        .padding(12)
+        .padding(14)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
         .padding(.horizontal)
     }
