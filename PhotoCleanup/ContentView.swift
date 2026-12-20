@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var library = PhotoLibraryManager()
+    @StateObject private var reminders = DailyReminderManager()
     @State private var selectedIDs = Set<String>()
     @State private var showDeleteConfirmation = false
 
@@ -12,21 +13,27 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if library.isLoading {
-                    ProgressView("正在讀取今天的照片與影片…")
-                } else if library.authorizationStatus != .authorized && library.authorizationStatus != .limited {
-                    permissionView
-                } else if library.assets.isEmpty {
-                    ContentUnavailableView(
-                        "今天沒有照片或影片",
-                        systemImage: "photo",
-                        description: Text("拍攝新照片後，回來重新整理即可。")
-                    )
-                } else {
-                    mediaGrid
+            VStack(spacing: 12) {
+                reminderCard
+
+                Group {
+                    if library.isLoading {
+                        ProgressView("正在讀取今天的照片與影片…")
+                    } else if library.authorizationStatus != .authorized && library.authorizationStatus != .limited {
+                        permissionView
+                    } else if library.assets.isEmpty {
+                        ContentUnavailableView(
+                            "今天沒有照片或影片",
+                            systemImage: "photo",
+                            description: Text("拍攝新照片後，回來重新整理即可。")
+                        )
+                    } else {
+                        mediaGrid
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .padding(.top, 12)
             .navigationTitle("今日相簿清理")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -81,6 +88,50 @@ struct ContentView: View {
                 await library.requestAccessAndLoadToday()
             }
         }
+    }
+
+    private var reminderCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "bell.badge")
+                .font(.title2)
+                .foregroundStyle(.blue)
+                .frame(width: 42, height: 42)
+                .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("每日清理提醒")
+                    .font(.headline)
+                Text(reminders.isEnabled
+                     ? "每天晚上 10:00 提醒你整理今天的照片"
+                     : "每天晚上 10:00 提醒你整理今天的照片")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let message = reminders.message {
+                    Text(message)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer(minLength: 4)
+
+            Button {
+                Task {
+                    if reminders.isEnabled {
+                        reminders.disableDailyReminder()
+                    } else {
+                        await reminders.enableDailyReminder()
+                    }
+                }
+            } label: {
+                Text(reminders.isEnabled ? "關閉" : "開啟")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(12)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .padding(.horizontal)
     }
 
     private var permissionView: some View {
